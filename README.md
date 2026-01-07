@@ -24,3 +24,24 @@ python scripts/show_mnist.py
 python -c "from mnist_sb.data import load_digit_subset; x,y=load_digit_subset(3,16,split='train'); print(x.shape,y.shape,int(y.min()),int(y.max()))"
 ```
 
+## PCA 潜变量（scikit-learn）
+
+拟合并保存 PCA（pickle）：
+
+```bash
+python scripts/fit_pca.py --digits "3,8" --n 2000 --k 32
+```
+
+会输出类似：`outputs/pca_digits-3-8_n2000_k32.pkl`
+
+原图 vs 重建图示例（保存到 `outputs/recon.png`）：
+
+```bash
+python scripts/recon_demo.py --model outputs/pca_digits-3-8_n2000_k32.pkl --digits "3,8" --n 36
+```
+
+也可以不提供 `--model`（会自动拟合 PCA），例如：
+
+```bash
+python scripts/recon_demo.py --digits "3,8" --n 36 --k 32 --fit-n 2000
+```
