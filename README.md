@@ -45,3 +45,13 @@ python scripts/recon_demo.py --model outputs/pca_digits-3-8_n2000_k32.pkl --digi
 ```bash
 python scripts/recon_demo.py --digits "3,8" --n 36 --k 32 --fit-n 2000
 ```
+
+## Sinkhorn + 转换
+
+使用 Sinkhorn 耦合 + barycentric projection 做 digit 转换（默认先用 PCA 降到 k 维再做 OT）：
+
+```bash
+python scripts/convert.py --src 3 --tgt 8 --n 256 --k 32 --eps 0.1 --iters 200
+```
+
+输出文件：`outputs/convert_3to8.png`（左：src，右：converted）。
