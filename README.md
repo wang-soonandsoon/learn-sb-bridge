@@ -1,7 +1,7 @@
 # Bridge
 
 ## MNIST 可视化
-mmmmmmmmmsdsdsdsd
+
 ### 安装
 
 ```bash
