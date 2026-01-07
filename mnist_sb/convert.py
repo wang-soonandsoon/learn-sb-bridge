@@ -39,7 +39,7 @@ def barycentric_map(zs, zt, p):
     return w @ zt
 
 
-def convert_digits(
+def compute_conversion_latents(
     src_digit: int,
     tgt_digit: int,
     n: int,
@@ -47,12 +47,14 @@ def convert_digits(
     eps: float,
     iters: int,
     seed: int = 0,
-    *,
-    out_path: Optional[Path] = None,
-) -> Path:
-    """Convert MNIST digit A to look like digit B via PCA + Sinkhorn barycentric projection.
+):
+    """Compute latent conversion (z0 -> z1) without saving images.
 
-    Saves an image showing src (left) vs converted (right).
+    Returns:
+        codec: Fitted PCA codec.
+        zs: (n, k) source latents (torch).
+        z_map: (n, k) converted latents (torch).
+        xs: (n, 784) source images flattened in [0, 1] (numpy float32).
     """
     if not isinstance(n, int) or n <= 0:
         raise ValueError(f"n must be a positive int, got {n!r}")
@@ -61,7 +63,6 @@ def convert_digits(
 
     import numpy as np
     import torch
-    from matplotlib import pyplot as plt
 
     from mnist_sb.data import load_digit_subset
     from mnist_sb.latent import fit_pca
@@ -83,6 +84,41 @@ def convert_digits(
     p = sinkhorn(a, b, c, eps=eps, n_iters=iters)
 
     z_map = barycentric_map(zs, zt, p)
+    return codec, zs, z_map, xs
+
+
+def convert_digits(
+    src_digit: int,
+    tgt_digit: int,
+    n: int,
+    k: int,
+    eps: float,
+    iters: int,
+    seed: int = 0,
+    *,
+    out_path: Optional[Path] = None,
+) -> Path:
+    """Convert MNIST digit A to look like digit B via PCA + Sinkhorn barycentric projection.
+
+    Saves an image showing src (left) vs converted (right).
+    """
+    if not isinstance(n, int) or n <= 0:
+        raise ValueError(f"n must be a positive int, got {n!r}")
+    if not isinstance(k, int) or k <= 0:
+        raise ValueError(f"k must be a positive int, got {k!r}")
+
+    import numpy as np
+    from matplotlib import pyplot as plt
+
+    codec, zs, z_map, xs = compute_conversion_latents(
+        src_digit=src_digit,
+        tgt_digit=tgt_digit,
+        n=n,
+        k=k,
+        eps=eps,
+        iters=iters,
+        seed=seed,
+    )
     x_map = codec.decode(z_map.cpu().numpy().astype(np.float32, copy=False))
 
     if out_path is None:
@@ -107,4 +143,3 @@ def convert_digits(
     plt.close(fig)
 
     return out_path
-

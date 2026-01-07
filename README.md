@@ -55,3 +55,13 @@ python scripts/convert.py --src 3 --tgt 8 --n 256 --k 32 --eps 0.1 --iters 200
 ```
 
 输出文件：`outputs/convert_3to8.png`（左：src，右：converted）。
+
+## 扩散桥（Brownian Bridge）
+
+从一个 `src` 样本的潜变量 `z0` 到转换后的 `z1`，采样 `T` 帧路径并 decode：
+
+```bash
+python scripts/bridge_demo.py --src 3 --tgt 8 --n 256 --k 32 --eps 0.1 --iters 200 --T 12 --sigma 0.5
+```
+
+输出文件：`outputs/bridge_3to8.png`（一行从 `t=0` 到 `t=T`）。
